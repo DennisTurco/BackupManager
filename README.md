@@ -16,7 +16,7 @@ Each backup is carefully saved, and the program maintains a detailed log of all 
 
 ## Screenshots and Videos
 
-![gif](./docs/imgs/BackupManagerPresentation.gif)
+![gif](./docs/demo.gif)
 
 | ![image1](./docs/imgs/AutoBackup.png) | ![image2](./docs/imgs/BackupList.png) |
 | ------------------------ | ------------------------ |
