@@ -16,6 +16,8 @@ Each backup is carefully saved, and the program maintains a detailed log of all 
 
 ## Screenshots
 
+![demo](./docs/demo.gif)
+
 | ![image1](./docs/imgs/image1.png) | ![image2](./docs/imgs/image2.png) |
 | ------------------------ | ------------------------ |
 | ![image3](./docs/imgs/image3.png) | ![image4](./docs/imgs/image4.png) |
