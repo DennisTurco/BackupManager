@@ -33,7 +33,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           return (
             <div key={t.id} className={`toast toast-${t.kind}`}>
               <Icon size={16} className="toast-icon" />
-              <span style={{ flex: 1 }}>{t.text}</span>
+              <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{t.text}</span>
               <button className="icon-btn" onClick={() => dismiss(t.id)} aria-label="Dismiss">
                 <X size={13} />
               </button>

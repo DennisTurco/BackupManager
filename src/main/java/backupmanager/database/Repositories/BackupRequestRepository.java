@@ -267,6 +267,20 @@ public class BackupRequestRepository {
         return null;
     }
 
+    public static BackupRequest getLastBackupByConfigurationId(int configurationId) {
+        String sql = SELECT_ALL_COLUMNS + " WHERE BackupConfigurationId = ? ORDER BY 1 DESC LIMIT 1";
+        try (Connection conn = Database.getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, configurationId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) return mapResultSet(rs);
+            }
+        } catch (SQLException e) {
+            logger.error("Failed to fetch last backup for configurationId={}", configurationId, e);
+        }
+        return null;
+    }
+
     public static BackupRequest getBackupRequestById(int requestId) {
         String sql = SELECT_ALL_COLUMNS + " WHERE BackupRequestId = ?";
         try (Connection conn = Database.getConnection();

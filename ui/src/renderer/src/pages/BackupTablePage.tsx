@@ -111,7 +111,11 @@ export default function BackupTablePage() {
   const runMutation = useMutation({
     mutationFn: (id: number) => backupApi.run(id),
     onSuccess: (_d, id) => trackRun(id),
-    onError: err => toast(apiErrorMessage(err) ?? t('ReactUI.FailedToStartBackup', 'Failed to start backup'), 'error'),
+    onError: err => {
+      toast(apiErrorMessage(err) ?? t('ReactUI.FailedToStartBackup', 'Failed to start backup'), 'error')
+      // a run rejected for a missing path is recorded as failed
+      for (const key of ['backups', 'history', 'analytics']) qc.invalidateQueries({ queryKey: [key] })
+    },
   })
   const interruptMutation = useMutation({
     mutationFn: (id: number) => backupApi.interrupt(id),
