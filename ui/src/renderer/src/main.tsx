@@ -8,6 +8,7 @@ import { SubscriptionProvider } from './context/SubscriptionContext'
 import { ToastProvider } from './context/ToastContext'
 import App from './App'
 import './index.css'
+import './shard.css'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1 } }

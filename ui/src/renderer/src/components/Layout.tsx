@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
-  LayoutDashboard, Database, History, Settings, Sun, Moon, CreditCard, Loader,
+  LayoutDashboard, Database, History, Settings, Sun, Moon, CreditCard,
   Lock, ChevronsLeft, ChevronsRight, Bug, Globe,
 } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
@@ -9,6 +9,7 @@ import { useConfig } from '../context/ConfigContext'
 import { useSubscription } from '../context/SubscriptionContext'
 import { useTranslation } from '../context/TranslationContext'
 import { useBackupRuns } from '../context/BackupRunsContext'
+import { ShardLoader } from './Shard'
 
 interface NavItem { to: string; label: string; icon: React.ElementType; locked?: boolean; badge?: number }
 
@@ -128,7 +129,7 @@ export default function Layout() {
               cursor: 'pointer', textAlign: 'left',
             }}
           >
-            <Loader size={13} className="spin" />
+            <ShardLoader size={14} />
             <span style={{ fontWeight: 500 }}>
               {running.length === 1
                 ? t('ReactUI.BackupProgressNamed', 'Backing up "{name}"… {percent}%')

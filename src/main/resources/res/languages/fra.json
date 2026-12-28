@@ -27,6 +27,7 @@
         "DashboardDesc": "Aperçu des configurations de sauvegarde et des statistiques d'exécution",
         "HistoryTitle": "Journal de l'application",
         "HistoryDesc": "Vue en direct du fichier journal du gestionnaire de sauvegarde",
+        "ProductBy": "un produit",
         "SettingsTitle": "Paramètres",
         "SettingsDesc": "Préférences et configuration de l'application",
         "SubscriptionTitle": "Abonnement",

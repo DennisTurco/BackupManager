@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { Loader, RefreshCw } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 import { statusApi } from './services/api'
 import { BackupRunsProvider } from './context/BackupRunsContext'
 import { useTranslation } from './context/TranslationContext'
 import Layout from './components/Layout'
+import { ShardLoader } from './components/Shard'
 import BackupTablePage from './pages/BackupTablePage'
 import DashboardPage from './pages/DashboardPage'
 import HistoryPage from './pages/HistoryPage'
@@ -39,7 +40,7 @@ export default function App() {
             </button>
           </>
         ) : (
-          <><Loader size={18} className="spin" />{t('ReactUI.LoadingText', 'Loading…')}</>
+          <><ShardLoader />{t('ReactUI.LoadingText', 'Loading…')}</>
         )}
       </div>
     )

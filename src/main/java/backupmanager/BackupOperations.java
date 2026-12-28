@@ -196,6 +196,28 @@ public class BackupOperations {
         return Duration.between(request.startedDate(), end).toMillis();
     }
 
+    /** @return why a backup between these paths can't start, or null if it can */
+    public static String getPathError(String source, String destination) {
+        if (source == null || source.isBlank() || destination == null || destination.isBlank())
+            return "Source or destination path is empty";
+        if (!Files.exists(Path.of(source))) return "Source path does not exist: " + source;
+        if (!Files.exists(Path.of(destination))) return "Destination path does not exist: " + destination;
+        if (source.equals(destination)) return "Source and destination paths cannot be the same";
+        return null;
+    }
+
+    /**
+     * Records in the history, as failed, a run that could not start. The scheduler retries every hour,
+     * so its repeated identical failures are recorded only once.
+     */
+    public static void recordRejectedRun(int backupId, BackupTriggerType triggeredBy, String error) {
+        if (triggeredBy == BackupTriggerType.SCHEDULER) {
+            BackupRequest last = BackupRequestRepository.getLastBackupByConfigurationId(backupId);
+            if (last != null && last.status() == BackupStatus.TERMINATED && error.equals(last.errorMessage())) return;
+        }
+        BackupRequestRepository.insertBackupRequest(BackupRequest.createRejectedBackupRequest(backupId, triggeredBy, error));
+    }
+
     public static boolean checkInputCorrect(String backupName, String path1, String path2) {
         if(path1 == null || path2 == null || path1.isEmpty() || path2.isEmpty()) {
             setError(ErrorType.InputMissing, backupName);

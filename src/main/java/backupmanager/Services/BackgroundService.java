@@ -142,6 +142,8 @@ public class BackgroundService {
                         logger.warn("Automatic backup \"{}\" skipped: {}", backup.getName(), e.getMessage());
                     }
                     if (started) break;
+                    String error = BackupOperations.getPathError(backup.getTargetPath(), backup.getDestinationPath());
+                    if (error != null) BackupOperations.recordRejectedRun(backup.getId(), BackupTriggerType.SCHEDULER, error);
                     // Couldn't start (missing path, …): retry later instead of blocking the queue every cycle
                     BackupOperations.postponeAfterFailedRun(backup.getId());
                 }

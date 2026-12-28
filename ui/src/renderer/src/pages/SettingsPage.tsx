@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Sun, Moon, Monitor, Check, Loader } from 'lucide-react'
+import { ShardSignature } from '../components/Shard'
 import { settingsApi, translationsApi } from '../services/api'
 import { useTheme } from '../context/ThemeContext'
 import { useTranslation } from '../context/TranslationContext'
@@ -130,6 +131,8 @@ export default function SettingsPage() {
           onChange={v => commit('START_MINIMIZED', String(v))}
         />
       </Section>
+
+      <ShardSignature />
     </div>
   )
 }
@@ -138,7 +141,7 @@ function Section({ title, desc, children }: { title: string; desc?: string; chil
   return (
     <section className="card" style={{ padding: '16px 20px' }}>
       <div style={{ marginBottom: 12 }}>
-        <div style={{ fontSize: 14, fontWeight: 600 }}>{title}</div>
+        <div className="section-title" style={{ fontSize: 14, fontWeight: 600 }}>{title}</div>
         {desc && <div className="field-hint" style={{ marginTop: 2 }}>{desc}</div>}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>{children}</div>

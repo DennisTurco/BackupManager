@@ -27,6 +27,7 @@
         "DashboardDesc": "Überblick über Backup-Konfigurationen und Ausführungsstatistiken",
         "HistoryTitle": "Anwendungsprotokoll",
         "HistoryDesc": "Live-Ansicht der Backup-Manager-Protokolldatei",
+        "ProductBy": "ein Produkt von",
         "SettingsTitle": "Einstellungen",
         "SettingsDesc": "Anwendungseinstellungen und Konfiguration",
         "SubscriptionTitle": "Abonnement",

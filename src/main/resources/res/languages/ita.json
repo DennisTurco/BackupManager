@@ -27,6 +27,7 @@
         "DashboardDesc": "Panoramica delle configurazioni di backup e delle statistiche di esecuzione",
         "HistoryTitle": "Registro applicazione",
         "HistoryDesc": "Visualizzazione in tempo reale del file di log del backup manager",
+        "ProductBy": "un prodotto",
         "SettingsTitle": "Impostazioni",
         "SettingsDesc": "Preferenze e configurazione dell'applicazione",
         "SubscriptionTitle": "Subscription",

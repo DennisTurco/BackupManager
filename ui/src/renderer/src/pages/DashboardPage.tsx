@@ -132,9 +132,9 @@ function KpiCard({ icon, color, soft, label, value, sub }: {
   label: string; value: string; sub: string
 }) {
   return (
-    <div className="card" style={{ padding: '16px 18px' }}>
+    <div className="card kpi" style={{ padding: '16px 18px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-        <div style={{
+        <div className="kpi-icon" style={{
           width: 34, height: 34, borderRadius: 8,
           background: soft,
           color, display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -143,7 +143,7 @@ function KpiCard({ icon, color, soft, label, value, sub }: {
         </div>
         <span style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 500, lineHeight: 1.3 }}>{label}</span>
       </div>
-      <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--text)', lineHeight: 1 }}>{value}</div>
+      <div className="kpi-value" style={{ fontSize: 22, fontWeight: 700, color: 'var(--text)', lineHeight: 1 }}>{value}</div>
       {sub && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>{sub}</div>}
     </div>
   )
@@ -187,7 +187,7 @@ function CustomTooltip({ active, payload, label, unit }: {
   return (
     <div style={{
       background: 'var(--bg-2)', border: '1px solid var(--border)',
-      borderRadius: 6, padding: '8px 12px', fontSize: 12,
+      borderRadius: 4, padding: '8px 12px', fontSize: 12,
     }}>
       <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}>{label}</div>
       {payload.map(p => (
@@ -210,7 +210,7 @@ function LockedDashboard() {
         borderColor: 'var(--error)', background: 'var(--error-soft)',
       }}>
         <div style={{
-          width: 44, height: 44, borderRadius: 12,
+          width: 44, height: 44, borderRadius: 4,
           background: 'var(--error-soft)', color: 'var(--error)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>

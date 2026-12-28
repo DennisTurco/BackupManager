@@ -7,10 +7,13 @@ import java.util.List;
 import java.util.Objects;
 
 import org.junit.jupiter.api.AfterEach;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import backupmanager.BackupOperations;
 import backupmanager.Entities.BackupRequest;
 import backupmanager.Entities.ConfigurationBackup;
 import backupmanager.Enums.BackupStatus;
@@ -68,6 +71,36 @@ public class BackupRequestRepositoryTest {
     protected void getLastBackupInProgressByConfigurationId_shouldBeTrue_forExistingBackupRequest() {
         BackupRequest request_in_progress = BackupRequestRepository.getLastBackupInProgressByConfigurationId(backups.get(1).getId());
         assertTrue(request_in_progress != null);
+    }
+
+    @Test
+    protected void recordRejectedRun_shouldLeaveAFailedRunInTheHistory() {
+        int id = backups.get(2).getId();
+        String error = BackupOperations.getPathError("/wrong/path", "/wrong/path2");
+
+        BackupOperations.recordRejectedRun(id, BackupTriggerType.API, error);
+
+        BackupRequest last = BackupRequestRepository.getLastBackupByConfigurationId(id);
+        assertEquals(BackupStatus.TERMINATED, last.status());
+        assertEquals("Source path does not exist: /wrong/path", last.errorMessage());
+        assertNull(last.durationMs());
+    }
+
+    @Test
+    protected void recordRejectedRun_shouldNotRepeatTheSameSchedulerFailure() {
+        int id = backups.get(2).getId();
+        BackupOperations.recordRejectedRun(id, BackupTriggerType.SCHEDULER, "gone");
+        BackupOperations.recordRejectedRun(id, BackupTriggerType.SCHEDULER, "gone");
+        assertEquals(1, countRequests(id));
+
+        BackupOperations.recordRejectedRun(id, BackupTriggerType.SCHEDULER, "other error");
+        BackupOperations.recordRejectedRun(id, BackupTriggerType.API, "other error");
+        assertEquals(3, countRequests(id));
+    }
+
+    private long countRequests(int configurationId) {
+        return BackupRequestRepository.getRequestBackups().stream()
+            .filter(r -> r.backupConfigurationId() == configurationId).count();
     }
 
     private void setupBackupRequestList() {
