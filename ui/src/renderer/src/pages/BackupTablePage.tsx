@@ -111,7 +111,11 @@ export default function BackupTablePage() {
   const runMutation = useMutation({
     mutationFn: (id: number) => backupApi.run(id),
     onSuccess: (_d, id) => trackRun(id),
-    onError: err => toast(apiErrorMessage(err) ?? t('ReactUI.FailedToStartBackup', 'Failed to start backup'), 'error'),
+    onError: err => {
+      toast(apiErrorMessage(err) ?? t('ReactUI.FailedToStartBackup', 'Failed to start backup'), 'error')
+      // a run rejected for a missing path is recorded as failed
+      for (const key of ['backups', 'history', 'analytics']) qc.invalidateQueries({ queryKey: [key] })
+    },
   })
   const interruptMutation = useMutation({
     mutationFn: (id: number) => backupApi.interrupt(id),
@@ -667,7 +671,7 @@ function BackupFormModal({ initial, onClose, onSaved }: {
             onChange={v => set('maxToKeep', Math.max(1, v))} min={1} />
         </div>
 
-        <div style={{ background: 'var(--bg-3)', border: '1px solid var(--border)', borderRadius: 8, padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ background: 'var(--bg-3)', border: '1px solid var(--border)', borderRadius: 4, padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
           <Switch
             label={t('ReactUI.EnableAutoBackupLabel', 'Enable automatic backup')}
             checked={form.automatic}

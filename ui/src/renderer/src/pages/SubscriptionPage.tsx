@@ -119,7 +119,7 @@ function SubscriptionBanner({ sub, renewalHref }: { sub: SubscriptionInfo; renew
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <div style={{
-            width: 40, height: 40, borderRadius: 10,
+            width: 40, height: 40, borderRadius: 4,
             background: `color-mix(in srgb, ${cfg.color} 16%, transparent)`,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             color: cfg.color, flexShrink: 0,

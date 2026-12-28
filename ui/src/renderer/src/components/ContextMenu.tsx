@@ -65,7 +65,7 @@ function MenuPanel({ items, onClose }: { items: MenuItem[]; onClose: () => void 
     <div style={{
       background: 'var(--bg-2)',
       border: '1px solid var(--border)',
-      borderRadius: 6,
+      borderRadius: 4,
       padding: '3px 0',
       minWidth: 190,
       boxShadow: 'var(--shadow-md)',

@@ -189,22 +189,10 @@ public class BackupRoutes {
 
         // Validate paths here so we can return a proper HTTP error
         // instead of letting the check fail silently inside a headless virtual thread
-        String src  = backup.getTargetPath();
-        String dest = backup.getDestinationPath();
-        if (src == null || src.isBlank() || dest == null || dest.isBlank()) {
-            ctx.status(422).json(new ErrorMsg("Source or destination path is empty"));
-            return;
-        }
-        if (!Files.exists(Path.of(src))) {
-            ctx.status(422).json(new ErrorMsg("Source path does not exist: " + src));
-            return;
-        }
-        if (!Files.exists(Path.of(dest))) {
-            ctx.status(422).json(new ErrorMsg("Destination path does not exist: " + dest));
-            return;
-        }
-        if (src.equals(dest)) {
-            ctx.status(422).json(new ErrorMsg("Source and destination paths cannot be the same"));
+        String error = BackupOperations.getPathError(backup.getTargetPath(), backup.getDestinationPath());
+        if (error != null) {
+            BackupOperations.recordRejectedRun(id, BackupTriggerType.API, error);
+            ctx.status(422).json(new ErrorMsg(error));
             return;
         }
 
