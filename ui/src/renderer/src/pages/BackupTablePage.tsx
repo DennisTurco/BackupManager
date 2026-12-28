@@ -5,7 +5,7 @@ import {
   MoreHorizontal, Download, ArrowRight, CalendarClock, Hand,
 } from 'lucide-react'
 import { backupApi, exportApi, historyApi, settingsApi, downloadBlob } from '../services/api'
-import type { BackupConfig, BackupRequest, CreateBackupPayload, TimeInterval } from '../types'
+import type { BackupConfig, BackupRequest, CreateBackupPayload, MissingPath, TimeInterval } from '../types'
 import { ContextMenu, type MenuItem } from '../components/ContextMenu'
 import { Alert, ConfirmDialog, Modal, NumField, PageHeader, PathField, RunStatusBadge, Switch, TextField } from '../components/ui'
 import { useTranslation } from '../context/TranslationContext'
@@ -81,6 +81,14 @@ export default function BackupTablePage() {
     }
     return map
   }, [history])
+
+  // Runs that can't start leave no history row: the "last result" alone would keep saying "Completed"
+  const { data: missingPaths = [] } = useQuery({
+    queryKey: ['backups', 'missing-paths'],
+    queryFn: backupApi.getMissingPaths,
+    refetchInterval: 15_000,
+  })
+  const missingById = useMemo(() => new Map(missingPaths.map(m => [m.id, m.missing])), [missingPaths])
 
   const sorted = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -284,6 +292,7 @@ export default function BackupTablePage() {
                         progress={progressById.get(b.id)}
                         lastRun={runsByConfig.get(b.id)?.[0]}
                         lastBackupDate={b.lastBackupDate}
+                        missing={missingById.get(b.id)}
                         language={language}
                       />
                     </td>
@@ -374,9 +383,9 @@ export default function BackupTablePage() {
 
 /* ─── Cells ──────────────────────────────────────────────────────────────── */
 
-function StatusCell({ busy, progress, lastRun, lastBackupDate, language }: {
+function StatusCell({ busy, progress, lastRun, lastBackupDate, missing, language }: {
   busy: boolean; progress: number | undefined; lastRun: BackupRequest | undefined
-  lastBackupDate: string | null; language: string
+  lastBackupDate: string | null; missing: MissingPath['missing'] | undefined; language: string
 }) {
   const { t } = useTranslation()
   if (busy) {
@@ -388,6 +397,22 @@ function StatusCell({ busy, progress, lastRun, lastBackupDate, language }: {
         <span className="text-muted" style={{ fontSize: 11, minWidth: 30, textAlign: 'right' }}>
           {progress !== undefined ? `${progress}%` : '…'}
         </span>
+      </div>
+    )
+  }
+  if (missing) {
+    return (
+      <div>
+        <span className="badge badge-error">
+          {missing === 'SOURCE'
+            ? t('ReactUI.StatusSourceMissing', 'Source not found')
+            : t('ReactUI.StatusDestinationMissing', 'Destination not found')}
+        </span>
+        <div className="cell-sub">
+          {lastBackupDate
+            ? `${t('ReactUI.DetailLastBackup', 'Last Backup')}: ${fmtRelative(lastBackupDate, language)}`
+            : t('ReactUI.StatusNeverRun', 'Never run')}
+        </div>
       </div>
     )
   }

@@ -2,7 +2,7 @@ import axios from 'axios'
 import type {
   AnalyticsSnapshot,
   AppConfig,
-  BackupConfig,
+  BackupConfig, MissingPath,
   BackupRequest,
   CreateBackupPayload,
   SubscriptionInfo
@@ -16,6 +16,7 @@ const client = axios.create({
 // ── Backups ──────────────────────────────────────────────────────────────────
 
 export const backupApi = {
+  getMissingPaths: () => client.get<MissingPath[]>('/api/backups/missing-paths').then((r) => r.data),
   getAll: () => client.get<BackupConfig[]>('/api/backups').then((r) => r.data),
   getById: (id: number) => client.get<BackupConfig>(`/api/backups/${id}`).then((r) => r.data),
   create: (payload: CreateBackupPayload) =>

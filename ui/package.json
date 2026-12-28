@@ -2,7 +2,7 @@
   "name": "backupmanager",
   "productName": "BackupManager",
   "desktopName": "backupmanager.desktop",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Automatic and manual backups of files and folders",
   "author": "Dennis Turco",
   "homepage": "https://github.com/DennisTurco/BackupManager",

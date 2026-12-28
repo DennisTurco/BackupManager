@@ -22,7 +22,7 @@
 #endif
 
 #define AppName      "BackupManager"
-#define AppVersion   "3.0.0"
+#define AppVersion   "3.1.0"
 #define AppPublisher "Shard"
 #define AppURL       "https://www.shardpc.it/"
 #define AppSupportURL "https://github.com/DennisTurco/BackupManager"

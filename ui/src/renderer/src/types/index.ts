@@ -20,6 +20,12 @@ export interface BackupConfig {
   maxToKeep: number
 }
 
+/** A configuration that cannot run because one of its paths is gone */
+export interface MissingPath {
+  id: number
+  missing: 'SOURCE' | 'DESTINATION'
+}
+
 export interface BackupRequest {
   backupRequestId: number
   backupConfigurationId: number

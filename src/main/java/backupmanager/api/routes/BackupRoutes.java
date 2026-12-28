@@ -3,7 +3,12 @@ package backupmanager.api.routes;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.ExecutionException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +35,8 @@ public class BackupRoutes {
     public static void register(Javalin app) {
         app.get("/api/backups", BackupRoutes::getAll);
         app.post("/api/backups", BackupRoutes::create);
+        // Static path: must come before /api/backups/{id}
+        app.get("/api/backups/missing-paths", BackupRoutes::getMissingPaths);
         app.get("/api/backups/{id}", BackupRoutes::getById);
         app.put("/api/backups/{id}", BackupRoutes::update);
         app.delete("/api/backups/{id}", BackupRoutes::delete);
@@ -40,6 +47,47 @@ public class BackupRoutes {
     private static void getAll(Context ctx) {
         List<ConfigurationBackup> backups = BackupConfigurationRepository.getBackupList();
         ctx.json(backups);
+    }
+
+    /**
+     * Configurations that cannot run because their source or destination is gone. Such runs never
+     * start, so they leave no row in the history: without this the UI would keep showing "Completed".
+     * Separate from the list because checking an unreachable network path can take many seconds.
+     */
+    private static void getMissingPaths(Context ctx) throws InterruptedException {
+        List<ConfigurationBackup> backups = BackupConfigurationRepository.getBackupList();
+        List<CompletableFuture<MissingPath>> checks = new ArrayList<>();
+        for (ConfigurationBackup b : backups) {
+            CompletableFuture<MissingPath> check = new CompletableFuture<>();
+            Thread.ofVirtual().start(() -> {
+                try {
+                    check.complete(findMissingPath(b.getTargetPath(), b.getDestinationPath()));
+                } catch (RuntimeException e) {
+                    check.completeExceptionally(e);
+                }
+            });
+            checks.add(check);
+        }
+
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        List<MissingPathDto> missing = new ArrayList<>();
+        for (int i = 0; i < checks.size(); i++) {
+            try {
+                MissingPath path = checks.get(i).get(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
+                if (path != null) missing.add(new MissingPathDto(backups.get(i).getId(), path));
+            } catch (TimeoutException | ExecutionException e) {
+                // unknown is not missing: say nothing rather than raise a false alarm
+                logger.debug("Paths of backup {} not checked: {}", backups.get(i).getId(), e.toString());
+            }
+        }
+        ctx.json(missing);
+    }
+
+    /** @return the path that prevents the backup from running, or null if both exist */
+    public static MissingPath findMissingPath(String source, String destination) {
+        if (source == null || source.isBlank() || !Files.exists(Path.of(source))) return MissingPath.SOURCE;
+        if (destination == null || destination.isBlank() || !Files.exists(Path.of(destination))) return MissingPath.DESTINATION;
+        return null;
     }
 
     private static void getById(Context ctx) {
@@ -242,6 +290,10 @@ public class BackupRoutes {
         String notes,
         int maxToKeep
     ) {}
+
+    public enum MissingPath { SOURCE, DESTINATION }
+
+    private record MissingPathDto(int id, MissingPath missing) {}
 
     public record TimeIntervalDto(int days, int hours, int minutes) {}
 
