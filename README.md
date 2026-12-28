@@ -76,18 +76,13 @@ Starts the app against a throwaway home folder in `ui/.sandbox/` (recreated on e
 
 ### 4. Build the Windows installer
 
-```bash
-# Build Java JAR first
-./mvnw.cmd clean package -DskipTests
-
-# Then package the Electron app (bundles the JAR and the JRE inside)
-cd ui
-npm run dist:win
+```powershell
+.\installer\build.ps1
 ```
 
-Then compile `installer/BackupManager_installer.iss` (standard) or `installer/BackupManager_installer_demo.iss` (demo) with Inno Setup. Full guide: [docs/installer.md](./docs/installer.md).
+Builds everything and writes the standard and demo installers to `installer/dist/`. Prerequisites and full guide: [docs/installer.md](./docs/installer.md).
 
-The "Build Windows installers" GitHub Action does all of this on a Windows runner (on every push to `master`, or manually from the Actions tab) and uploads both installers as workflow artifacts.
+The "Build Windows installers" GitHub Action does all of this on a Windows runner (manually from the Actions tab) and uploads both installers as workflow artifacts.
 
 ### 5. Build the Linux and macOS installers
 
@@ -104,7 +99,7 @@ Run the "Build Linux installers" / "Build macOS installers" GitHub Actions manua
 | `npm run build` | Compile TypeScript + Vite bundle |
 | `npm run preview` | Preview the built renderer in a browser |
 | `npm run dist` | Build distributable (via electron-builder) |
-| `npm run dist:win` | Package the Windows app into `release/win-unpacked` for the Inno Setup installer |
+| `npm run dist:win` | Package the Windows app into `release/win-unpacked`, to try it without an installer |
 | `npm run dist:linux` | Build the Linux installers (AppImage + .deb) into `release/` (needs `jre-linux/`) |
 | `npm run dist:mac` | Build the macOS installers (.dmg) into `release/` (needs `jre-mac-arm64/` and `jre-mac-x64/`) |
 

@@ -3,14 +3,15 @@
 BackupManager ships as an [Inno Setup](https://jrsoftware.org/isinfo.php) installer that wraps the
 Electron app packaged by electron-builder. There are two editions, built from the same sources:
 
-| Edition  | Script                                        | Output                                 | Subscription |
+| Edition  | Script                                        | Output (`installer\dist\`)              | Subscription |
 |----------|-----------------------------------------------|----------------------------------------|--------------|
-| Standard | `installer/BackupManager_installer.iss`       | `BackupManager_v<ver>_Setup.exe`       | Not required: every feature is always active |
-| Demo     | `installer/BackupManager_installer_demo.iss`  | `BackupManager_v<ver>_Demo_Setup.exe`  | Enabled, with a 1 month free trial |
+| Standard | `installer/BackupManager_installer.iss`       | `BackupManager-<ver>-Setup.exe`        | Not required: every feature is always active |
+| Demo     | `installer/BackupManager_installer_demo.iss`  | `BackupManager-<ver>-Demo-Setup.exe`   | Enabled, with a 1 month free trial |
 
 Both edition scripts only set a couple of macros and `#include` `installer/BackupManager_common.iss`,
 which holds the whole installer definition. Change the common file, not the edition scripts, and never
-compile `BackupManager_common.iss` directly (it stops with an error telling you which file to compile).
+compile the `.iss` files directly: they stop with an error, because the version and the package come from
+`installer/build.ps1`.
 
 ## Prerequisites
 
@@ -21,66 +22,39 @@ compile `BackupManager_common.iss` directly (it stops with an error telling you 
 | [Inno Setup 6.3+](https://jrsoftware.org/isdl.php) | 6.3 or newer is required for `ArchitecturesAllowed=x64compatible` |
 | `jre\` folder in the repository root | A Windows x64 Java 21 runtime. It is **not** in git (`/jre/` is ignored): copy a JRE/JDK there before packaging. It is bundled into the app so users don't need Java installed |
 
-## Steps
+## Build
 
-Run everything from the repository root.
+From the repository root:
 
-### 1. Build the backend JAR
-
-```bash
-./mvnw.cmd clean package -DskipTests
+```powershell
+.\installer\build.ps1
 ```
 
-Produces `target\backupmanager-jar-with-dependencies.jar`.
+The script builds the backend JAR, packages the Electron app, checks the package and compiles both editions
+into `installer\dist\` (ignored by git). It stops at the first error, and an installer reaches `dist` only if
+everything went well. The check fails with "Incomplete package" if the app, the backend, the JRE or the
+configuration is missing, and with "Wrong package version" if `BackupManager.exe` is not the version being released.
 
-### 2. Package the Electron app
+The app is packaged in a temporary folder (`%TEMP%\shard-build\BackupManager`), not in the repository, so VS Code
+can't lock `app.asar`. Stop a debug session first: a running backend locks the JAR in `target\`.
 
-```bash
-cd ui
-npm install
-npm run dist:win
-```
+The "Build Windows installers" GitHub Action runs the same script.
 
-`dist:win` builds the renderer/main bundles and runs electron-builder with the `dir` target (no NSIS:
-Inno Setup is the installer). The result is `ui\release\win-unpacked\`, which contains
-`BackupManager.exe` and, under `resources\`:
-
-- `backend.jar` — the backend JAR from step 1
-- `jre\` — the bundled Java runtime
-- `src\main\resources\` — configuration, languages and database scripts read by the backend
-- `icon.ico`
-
-These come from `build.extraResources` in `ui/package.json`.
-
-### 3. Compile the installers
-
-Either open an edition script in the Inno Setup Compiler and press **Ctrl+F9**, or from the command line:
-
-```bash
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\BackupManager_installer.iss
-```
-
-```bash
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\BackupManager_installer_demo.iss
-```
-
-The installers are written to `installer\Output\` (ignored by git).
-
-To package a build that lives somewhere else, override the source folder and/or the output folder:
-
-```bash
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DSourceDir=D:\build\win-unpacked /OD:\build\installers installer\BackupManager_installer.iss
-```
+All Shard projects are built this way: `installer\build.ps1`, `installer\dist\`, `<App>-<version>-Setup.exe`.
 
 ## Releasing a new version
 
-The version number lives in three places; keep them in sync:
+```powershell
+cd ui
+npm version 3.2.0 --no-git-tag-version
+```
 
-| File | Field | Used for |
-|------|-------|----------|
-| `installer/BackupManager_common.iss` | `#define AppVersion` | Installer name, "Apps & features" entry |
-| `ui/package.json` | `version` | `BackupManager.exe` file version |
-| `src/main/resources/res/config/config.json` | `VERSION` | Version shown in the app |
+This updates `ui/package.json`, its lock file and the `VERSION` shown in the app
+(`src/main/resources/res/config/config.json`, through `ui/scripts/sync-version.mjs`). The installer takes the
+version from `package.json`.
+
+After building, add the SHA-256 printed by the script to `ShardPrograms.cs` in Shard Control, so its deep scan
+recognises the new unsigned exe.
 
 ## What the installer does
 
@@ -122,23 +96,9 @@ real `Documents\Shard\data` database. Check at least:
 
 ## Troubleshooting
 
-**`npm run dist:win` fails with `EBUSY` / "resource busy or locked" on an `.asar` file.**
-VS Code (itself an Electron app) can keep `.asar` files open after browsing them in the explorer. Close
-VS Code and run the command from an external terminal, or package into another folder and point Inno Setup
-at it:
-
-```bash
-cd ui
-npx electron-builder --win dir -c.directories.output=D:\build
-```
-
-```bash
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DSourceDir=D:\build\win-unpacked installer\BackupManager_installer.iss
-```
-
 **The installed app can't start the backend.** Check that `resources\jre\bin\java.exe` and
 `resources\backend.jar` exist in the install folder. If `jre\` is missing, it wasn't in the repository
-root when you ran `npm run dist:win`.
+root when the installer was built.
 
 **The installer is large (~250 MB).** Most of it is the bundled runtime: if `jre\` is a full JDK
 (~300 MB), replacing it with a runtime built by `jlink` (only the modules the backend needs) makes the

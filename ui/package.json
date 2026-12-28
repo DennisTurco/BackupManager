@@ -13,6 +13,7 @@
     "dev:first-launch": "node scripts/first-launch.mjs",
     "dev:first-launch:demo": "node scripts/first-launch.mjs --demo",
     "build": "electron-vite build",
+    "version": "node scripts/sync-version.mjs",
     "preview": "electron-vite preview",
     "dist": "npm run build && electron-builder",
     "dist:win": "npm run build && electron-builder --win dir",

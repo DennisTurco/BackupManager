@@ -10,7 +10,6 @@
 ; =============================================================================
 
 #define DemoEdition
-#define EditionSuffix "_Demo"
 #define EditionLabel  " (Demo)"
 
 #include "BackupManager_common.iss"

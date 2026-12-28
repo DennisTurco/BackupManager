@@ -38,3 +38,4 @@ Thumbs.db
 
 # Inno Setup output
 installer/Output/
+installer/dist/

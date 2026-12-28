@@ -6,32 +6,25 @@
 ;   - BackupManager_installer.iss       Standard (no subscription required)
 ;   - BackupManager_installer_demo.iss  Demo (subscription enabled, free trial)
 ;
-; Prerequisites (from the repository root):
-;   1. mvnw.cmd clean package -DskipTests        -> target\backupmanager-jar-with-dependencies.jar
-;   2. cd ui && npm install && npm run dist:win   -> ui\release\win-unpacked\
-;      (electron-builder bundles the backend JAR, jre\, src\main\resources\
-;       and icon.ico under resources\)
-;
-; To compile: open an edition script in Inno Setup Compiler and press Ctrl+F9,
-; or run:  ISCC.exe installer\BackupManager_installer.iss
-; The installers are written to installer\Output\.
+; To build the installers: installer\build.ps1 (see docs\installer.md)
 ; =============================================================================
 
-#ifndef EditionSuffix
+#ifndef EditionLabel
   #error Compile BackupManager_installer.iss or BackupManager_installer_demo.iss, not this file
 #endif
 
+; Version, source folder and file name come from build.ps1, which also checks the package
+#ifndef AppVersion
+  #error Run installer\build.ps1 instead of compiling this file directly
+#endif
+
 #define AppName      "BackupManager"
-#define AppVersion   "3.1.0"
 #define AppPublisher "Shard"
 #define AppURL       "https://www.shardpc.it/"
 #define AppSupportURL "https://github.com/DennisTurco/BackupManager"
 #define AppExeName   "BackupManager.exe"
 ; Must match app.setAppUserModelId in ui/src/main/index.ts, or Windows drops the app's notifications
 #define AppUserModelID "io.github.dennisturco.backupmanager"
-#ifndef SourceDir
-  #define SourceDir  "..\ui\release\win-unpacked"
-#endif
 
 ; Same folder the backend uses for its database (DatabasePaths.getProductionDatabasePath)
 #define DataDir      "{userdocs}\Shard\data"
@@ -56,8 +49,7 @@ DefaultGroupName={#AppName}
 AllowNoIcons=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
-OutputDir=Output
-OutputBaseFilename={#AppName}_v{#AppVersion}{#EditionSuffix}_Setup
+OutputDir=dist
 SetupIconFile=..\ui\resources\icon.ico
 SetupLogging=yes
 Compression=lzma2/ultra64
