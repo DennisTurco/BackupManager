@@ -27,6 +27,7 @@
         "DashboardDesc": "Resumen de configuraciones de copia de seguridad y estadísticas de ejecución",
         "HistoryTitle": "Registro de la aplicación",
         "HistoryDesc": "Vista en vivo del archivo de registro del gestor de copias de seguridad",
+        "ProductBy": "un producto de",
         "SettingsTitle": "Configuración",
         "SettingsDesc": "Preferencias y configuración de la aplicación",
         "SubscriptionTitle": "Suscripción",

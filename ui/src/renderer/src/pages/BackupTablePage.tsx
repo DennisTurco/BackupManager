@@ -667,7 +667,7 @@ function BackupFormModal({ initial, onClose, onSaved }: {
             onChange={v => set('maxToKeep', Math.max(1, v))} min={1} />
         </div>
 
-        <div style={{ background: 'var(--bg-3)', border: '1px solid var(--border)', borderRadius: 8, padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ background: 'var(--bg-3)', border: '1px solid var(--border)', borderRadius: 4, padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
           <Switch
             label={t('ReactUI.EnableAutoBackupLabel', 'Enable automatic backup')}
             checked={form.automatic}

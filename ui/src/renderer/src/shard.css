@@ -1,0 +1,177 @@
+/*
+ * Shard Design System 2.2, "espressiva" variant (product apps, like Shard Control).
+ * Loaded after index.css: it redefines its tokens and restyles the shared components.
+ */
+@font-face { font-family: "Space Grotesk"; src: url("./fonts/space-grotesk.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Raleway"; src: url("./fonts/raleway.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-text: "Raleway", system-ui, sans-serif;
+  --cut: 12px;
+  --skew: -14deg;
+
+  --bg-0: #000000;
+  --bg-1: #000000;
+  --bg-2: #141414;
+  --bg-3: #1b1b1b;
+  --bg-4: #2c2c2c;
+  --bg-field: #0a0a0a;
+  --bg-side: #0a0a0a;
+  --border: #2c2c2c;
+  --border-lt: #3a3a3a;
+  --primary: #0984e2;
+  --primary-2: #45aaf2;
+  --accent: #45aaf2;
+  --accent-dim: #0984e2;
+  --text: #f2f2f2;
+  --text-muted: #a8a8a8;
+  --text-dim: #858585;
+  --success: #2bd9a0;
+  --warning: #ffa31a;
+  --error: #ff4d5e;
+  --purple: #45aaf2;
+  --accent-soft: rgba(69, 170, 242, .14);
+  --success-soft: rgba(43, 217, 160, .13);
+  --warning-soft: rgba(255, 163, 26, .13);
+  --error-soft: rgba(255, 77, 94, .13);
+  --purple-soft: rgba(69, 170, 242, .14);
+  --glow: rgba(9, 132, 226, .26);
+  --radius: 4px;
+}
+
+[data-theme="light"] {
+  --bg-0: #f4f5f7;
+  --bg-1: #f4f5f7;
+  --bg-2: #ffffff;
+  --bg-3: #f1f3f6;
+  --bg-4: #e3e5e9;
+  --bg-field: #f7f8fa;
+  --bg-side: #ffffff;
+  --border: #e3e5e9;
+  --border-lt: #cdd1d8;
+  --accent: #0567b3;
+  --text: #121212;
+  --text-muted: #575c66;
+  --text-dim: #6c717b;
+  /* darker than the catalogue's tokens: here they are small text on white */
+  --success: #0d7a52;
+  --warning: #8f5800;
+  --error: #c62839;
+  --purple: #0567b3;
+  --accent-soft: #e7f2fc;
+  --success-soft: rgba(22, 168, 115, .13);
+  --warning-soft: rgba(242, 154, 14, .15);
+  --error-soft: rgba(229, 57, 75, .10);
+  --purple-soft: #e7f2fc;
+  --glow: rgba(9, 132, 226, .12);
+}
+
+/* ─── Type ─── */
+body { font-family: var(--font-text); font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
+button, input, select, textarea { font-variant-numeric: inherit; }
+.page-title, .modal-title, .card-title, .section-label, .btn, .badge, .nav-link, .nav-badge,
+.tabs button, .segmented button, .data-table th { font-family: var(--font-display); }
+.page-title { font-size: 24px; letter-spacing: -.01em; }
+.page-desc { font-size: 13px; }
+.section-label, .data-table th { letter-spacing: .12em; font-weight: 500; }
+.card-title { font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+.cell-sub, .field-hint { color: var(--text-muted); }
+
+/* ─── Shell ─── */
+#root aside { background: var(--bg-side) !important; }
+#root aside > div:first-child { font-family: var(--font-display); }
+#root main { background: radial-gradient(900px 480px at 100% -10%, var(--glow), transparent 62%), var(--bg-1) !important; }
+
+.nav-link { border-radius: 2px; position: relative; font-weight: 500; font-size: 12.5px; letter-spacing: -.02em; gap: 8px; }
+.nav-link:not(.collapsed) { padding-right: 6px; }
+.nav-link.active { color: var(--text); background: linear-gradient(90deg, var(--accent-soft), transparent); }
+.nav-link.active::before {
+  content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 4px;
+  background: var(--primary-2); transform: skewX(var(--skew));
+}
+.nav-badge { border-radius: 2px; background: var(--primary); }
+
+/* ─── Surfaces ─── */
+.card, .modal-box, .toast { border-radius: 4px; }
+.modal-box { border-color: var(--border-lt); }
+.modal-footer { background: var(--bg-3); padding: 14px 20px; }
+
+.kpi { border-radius: 0; clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+.kpi-icon {
+  border-radius: 0 !important; background: var(--accent-soft) !important; color: var(--accent) !important;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+}
+.kpi-value { font-family: var(--font-display); font-size: 32px !important; letter-spacing: -.02em; }
+
+/* ─── Buttons ─── */
+.btn { font-weight: 600; min-height: 34px; }
+.btn-primary, .btn-danger-solid,
+.btn-primary:hover:not(:disabled), .btn-danger-solid:hover:not(:disabled) {
+  position: relative; isolation: isolate; background: none; color: #fff; padding-inline: 18px; filter: none;
+}
+.btn-primary::before, .btn-danger-solid::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 2px;
+  background: linear-gradient(90deg, var(--primary), var(--primary-2));
+  transform: skewX(var(--skew)); transition: filter .16s, box-shadow .16s;
+}
+/* the slanted shape belongs to the main action only: destructive buttons stay straight */
+.btn-danger-solid::before { background: #d92f41; transform: none; border-radius: 4px; }
+.btn-primary:hover:not(:disabled)::before { filter: brightness(1.08); box-shadow: 0 8px 18px -8px var(--primary); }
+.btn-primary:focus-visible { outline: none; }
+.btn-primary:focus-visible::before { box-shadow: 0 0 0 3px var(--bg-2), 0 0 0 5px var(--primary-2); }
+.btn-ghost { background: transparent; border-color: var(--border-lt); }
+.btn-ghost:hover:not(:disabled) { background: transparent; border-color: var(--primary-2); }
+.icon-btn { border-radius: 4px; }
+
+/* ─── Fields ─── */
+.input, .search-box { background: var(--bg-field); }
+.input:focus, .search-box:focus-within { border-color: var(--primary-2); box-shadow: 0 0 0 3px var(--accent-soft); }
+.switch { width: 38px; height: 20px; border-radius: 0; border: none; background: var(--border-lt); transform: skewX(var(--skew)); }
+.switch::after { top: 3px; left: 4px; width: 13px; height: 14px; border-radius: 0; box-shadow: none; }
+.switch:checked { background: var(--primary); }
+.switch:checked::after { transform: translateX(17px); }
+.segmented { border-radius: 0; background: var(--bg-field); }
+.segmented button { border-radius: 0; font-weight: 600; }
+.segmented button.active {
+  background: linear-gradient(90deg, var(--primary), var(--primary-2)); color: #fff; box-shadow: none;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
+/* ─── Tabs ─── */
+.tabs button { position: relative; font-weight: 600; border-bottom: none; }
+.tabs button.active { color: var(--text); }
+.tabs button.active::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px;
+  background: linear-gradient(90deg, var(--primary), var(--primary-2)); transform: skewX(-30deg);
+}
+
+/* ─── States: slanted marker + text ─── */
+.badge { border-radius: 4px; gap: 7px; padding: 3px 10px 3px 8px; font-weight: 600; letter-spacing: .02em; }
+.badge::before { content: ""; width: 4px; height: 11px; flex: none; background: currentColor; transform: skewX(-20deg); }
+.alert { color: var(--text); background: var(--bg-2); border: 1px solid var(--border); border-left-width: 3px; }
+.alert-error { border-left-color: var(--error); }
+.alert-warning { border-left-color: var(--warning); }
+.alert-info { border-left-color: var(--accent); }
+.alert-success { border-left-color: var(--success); }
+.progress, .progress > div { border-radius: 0; }
+.progress > div { background: linear-gradient(90deg, var(--primary), var(--primary-2)); }
+
+/* ─── Tables and charts ─── */
+.data-table th { background: var(--bg-3); }
+.data-table tbody tr:hover td { background: var(--accent-soft); }
+.recharts-line-curve { stroke: var(--primary-2); }
+.recharts-line-dot { stroke: var(--primary-2); }
+.recharts-bar-rectangle path { fill: var(--primary); }
+.recharts-text { font-family: var(--font-display); }
+
+/* ─── Shard signature and loader ─── */
+.section-title { font-family: var(--font-display); }
+.shard-signature { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-muted); padding: 4px 2px; }
+.shard-signature b { font-family: var(--font-display); letter-spacing: .14em; color: var(--text); }
+.shard-loader { overflow: visible; flex-shrink: 0; }
+.shard-loader .a { fill: var(--primary-2); animation: shardA 1.1s cubic-bezier(.65, 0, .35, 1) infinite; }
+.shard-loader .b { fill: var(--primary); animation: shardB 1.1s cubic-bezier(.65, 0, .35, 1) infinite; }
+/* distances are in the symbol's own 622x660 units */
+@keyframes shardA { 0%, 100% { transform: none; opacity: 1; } 50% { transform: translate(38px, -38px); opacity: .55; } }
+@keyframes shardB { 0%, 100% { transform: none; opacity: .55; } 50% { transform: translate(-38px, 38px); opacity: 1; } }
